@@ -60,6 +60,7 @@ Then:
 1. Open `.claude/hooks/black-box.mjs` and check the folder names at the top match your project.
 2. Run the hook's tests from the kit: `node --test hooks/black-box.test.mjs`.
 3. Open Claude Code in your project and accept the workspace trust dialog, so the project's hooks run. The hook lives in `.claude/settings.json`, not in the agent files: Claude Code skips an agent's own hooks in any `claude -p` run, and the agent would run with no guard. It knows each agent by its name, so keep the names `synthetic-user`, `verifier` and `rules-watch`, or rename the profiles at the top of the hook.
+   In a cloud thread of a Claude project, the project's hooks do not run: a cloud thread loads the repository's agents and skills, but not the hooks in `.claude/settings.json` ([Claude Code docs](https://code.claude.com/docs/en/claude-projects#what-threads-pick-up-from-your-repositories)). There the guard is only in words. Start the reviewer as a new agent and give it only the spec, its role and the product's address, never the code. To keep the hook, run the thread on your own computer through Remote Control, where the project's hooks run.
 4. For a product walk, give `agents/synthetic-user.md` a browser tool (see the note at the end of that file). Serve the demo copy as you ship it, with no folder listings and no source maps: the hook checks the address the agent asks for, not where a click lands, so a link to a code file is a way in.
 
 The hook runs on Node.js 18 or later, and was tested on 18, 22, 24 and 26. Use a version that still gets security updates: the current LTS release.
@@ -103,6 +104,7 @@ Fixed in every setup: every question is answered in every review, every rule has
 - The verifier tests the findings it is given; it does not look for what the synthetic user missed. The eval is a regression test: it shows known errors are still caught, not that every error is.
 - On the rules, it is as reliable as the official rules in the spec. A rule marked `checked` by mistake reaches every review.
 - The hook checks paths, not intent. It stops the agents from reading the code by accident; it is not a sandbox. The agent files say the same in words.
+- The hook runs only where Claude Code runs the project's hooks: on your own computer, or in a thread run through Remote Control. In a cloud thread of a Claude project it does not run, and the agents can read the code if they try. There, start the reviewer as a new agent and give it only the spec, its role and the product's address.
 - The rules watch reads each source with WebFetch, which returns a summary with short quotes, not the full text. It finds a changed deadline or amount; a person still reads the full text before marking a rule `checked`.
 
 ## Versions
